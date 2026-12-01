@@ -1,0 +1,269 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Lanchonete — Gestão de Produtos</title>
+  <link rel="icon" type="image/png" href="./favicons/favicon.png"/>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" />
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet" />
+  <style>
+    body { background-color: #f8f9fa; }
+    .auth-card { max-width: 430px; margin: 60px auto; }
+  </style>
+</head>
+<body>
+  <nav class="navbar navbar-expand-lg navbar-dark bg-dark shadow-sm">
+    <div class="container">
+      <span class="navbar-brand fw-bold">
+        <i class="bi bi-shop me-2 text-warning"></i>Lanchonete Dois Irmãos
+      </span>
+      <div id="userInfoBar" class="d-none align-items-center gap-3 text-white">
+        <span class="small">
+          <i class="bi bi-person-circle me-1"></i>
+          <strong id="userName"></strong>
+          <span id="userRoleBadge" class="badge bg-warning text-dark ms-1"></span>
+        </span>
+        <button id="btnLogout" class="btn btn-outline-light btn-sm">
+          <i class="bi bi-box-arrow-right me-1"></i>Sair
+        </button>
+      </div>
+    </div>
+  </nav>
+
+  <main class="container py-4">
+    <div id="alertContainer"></div>
+
+    <!-- tela de autenticação com login e cadastro -->
+    <section id="authSection" class="auth-card">
+      <div class="card shadow-sm border-0">
+        <div class="card-body p-4">
+          <ul class="nav nav-pills nav-fill mb-4" id="authTabs">
+            <li class="nav-item">
+              <button class="nav-link active" data-bs-toggle="pill" data-bs-target="#tabLogin" type="button">Entrar</button>
+            </li>
+            <li class="nav-item">
+              <button class="nav-link" data-bs-toggle="pill" data-bs-target="#tabRegister" type="button">Criar Conta</button>
+            </li>
+          </ul>
+
+          <div class="tab-content">
+            <!-- tela de login -->
+            <div class="tab-pane fade show active" id="tabLogin">
+              <form id="loginForm">
+                <div class="mb-3">
+                  <label class="form-label">E-mail</label>
+                  <input type="email" id="loginEmail" class="form-control" placeholder="example@lanchonete.com" required />
+                </div>
+                <div class="mb-3">
+                  <label class="form-label">Senha</label>
+                  <input type="password" id="loginSenha" class="form-control" placeholder="••••••" required />
+                </div>
+                <button type="submit" class="btn btn-warning w-100 fw-semibold">
+                  <i class="bi bi-lock-fill me-1"></i>Acessar Sistema
+                </button>
+              </form>
+            </div>
+
+            <!-- tela de cadastro -->
+            <div class="tab-pane fade" id="tabRegister">
+              <form id="registerForm">
+                <div class="mb-3">
+                  <label class="form-label">Nome</label>
+                  <input type="text" id="regNome" class="form-control" placeholder="Seu nome" required />
+                </div>
+                <div class="mb-3">
+                  <label class="form-label">E-mail</label>
+                  <input type="email" id="regEmail" class="form-control" placeholder="example@lanchonete.com" required />
+                </div>
+                <div class="mb-3">
+                  <label class="form-label">Senha (mín. 6 caracteres)</label>
+                  <input type="password" id="regSenha" class="form-control" minlength="6" required />
+                </div>
+                <div class="mb-3">
+                  <label class="form-label">Perfil</label>
+                  <select id="regPerfil" class="form-select">
+                    <option value="Admin">Admin (acesso completo)</option>
+                    <option value="Atendente">Atendente (somente consulta)</option>
+                  </select>
+                </div>
+                <button type="submit" class="btn btn-dark w-100 fw-semibold">
+                  <i class="bi bi-person-plus-fill me-1"></i>Cadastrar
+                </button>
+              </form>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- painel dos produtos -->
+    <section id="appSection" class="d-none">
+      <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+        <div>
+          <h3 class="mb-0 fw-bold">Cardápio & Estoque</h3>
+        </div>
+        <button id="btnNovoProduto" class="btn btn-warning fw-semibold d-none">
+          <i class="bi bi-plus-circle me-1"></i>Novo Produto
+        </button>
+      </div>
+
+      <!-- barra de pesquisar e filtrar -->
+      <div class="card border-0 shadow-sm mb-3">
+        <div class="card-body">
+          <div class="row g-2">
+            <div class="col-md-6">
+              <input type="text" id="buscaInput" class="form-control" placeholder="Buscar por nome ou descrição..." />
+            </div>
+            <div class="col-md-4">
+              <select id="filtroCategoria" class="form-select">
+                <option value="">Todas as categorias</option>
+              </select>
+            </div>
+            <div class="col-md-2 d-grid">
+              <button id="btnAtualizar" class="btn btn-outline-secondary">
+                <i class="bi bi-arrow-clockwise me-1"></i>Atualizar
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Tabela com responsividade -->
+      <div class="card border-0 shadow-sm">
+        <div class="table-responsive">
+          <table class="table table-hover align-middle mb-0">
+            <thead class="table-dark">
+              <tr>
+                <th>ID</th>
+                <th>Produto</th>
+                <th>Categoria</th>
+                <th>Preço</th>
+                <th>Estoque</th>
+                <th>Status</th>
+                <th class="text-end col-acoes">Ações</th>
+              </tr>
+            </thead>
+            <tbody id="produtosTableBody">
+              <tr>
+                <td colspan="7" class="text-center py-4 text-muted">Carregando produtos...</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+     </div>
+    <!-- gerenciamento de usuários -->
+      <div id="usuariosAdminSection" class="mt-5 d-none">
+        <div class="d-flex justify-content-between align-items-center mb-3">
+          <div>
+            <h4 class="mb-0 fw-bold">Usuários Cadastrados</h4>
+            <small class="text-muted">Área restrita a administradores</small>
+          </div>
+          <button id="btnAtualizarUsuarios" class="btn btn-outline-secondary btn-sm">
+            <i class="bi bi-arrow-clockwise me-1"></i>Atualizar Lista
+          </button>
+        </div>
+
+        <div class="card border-0 shadow-sm">
+          <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+              <thead class="table-dark">
+                <tr>
+                  <th>ID</th>
+                  <th>Nome</th>
+                  <th>E-mail</th>
+                  <th>Perfil</th>
+                  <th class="text-end">Ações</th>
+                </tr>
+              </thead>
+              <tbody id="usuariosTableBody">
+                <tr>
+                  <td colspan="5" class="text-center py-4 text-muted">Carregando usuários...</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <div class="modal fade" id="produtoModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog">
+      <div class="modal-content">
+        <form id="produtoForm">
+          <div class="modal-header">
+            <h5 class="modal-title fw-bold" id="produtoModalTitle">Novo Produto</h5>
+            <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+          </div>
+          <div class="modal-body">
+            <input type="hidden" id="produtoId" />
+            <div class="mb-3">
+              <label class="form-label">Nome *</label>
+              <input type="text" id="prodNome" class="form-control" maxlength="100" required />
+            </div>
+            <div class="mb-3">
+              <label class="form-label">Descrição</label>
+              <textarea id="prodDescricao" class="form-control" rows="2" maxlength="255"></textarea>
+            </div>
+            <div class="row g-2 mb-3">
+              <div class="col-md-6">
+                <label class="form-label">Categoria *</label>
+                <input type="text" id="prodCategoria" class="form-control" placeholder="Ex: Lanches, Bebidas" maxlength="50" required />
+              </div>
+              <div class="col-md-3">
+                <label class="form-label">Preço (R$) *</label>
+                <input type="number" id="prodPreco" class="form-control" step="0.01" min="0.01" required />
+              </div>
+              <div class="col-md-3">
+                <label class="form-label">Estoque *</label>
+                <input type="number" id="prodEstoque" class="form-control" min="0" required />
+              </div>
+            </div>
+            <div class="form-check form-switch">
+              <input class="form-check-input" type="checkbox" id="prodAtivo" checked />
+              <label class="form-check-label" for="prodAtivo">Produto disponível (Ativo)</label>
+            </div>
+          </div>
+          <div class="modal-footer">
+            <button type="button" class="btn btn-light" data-bs-dismiss="modal">Cancelar</button>
+            <button type="submit" class="btn btn-warning fw-semibold">Salvar</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal fade" id="usuarioPerfilModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-sm">
+      <div class="modal-content">
+        <form id="usuarioPerfilForm">
+          <div class="modal-header">
+            <h5 class="modal-title fw-bold">Alterar Perfil</h5>
+            <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+          </div>
+          <div class="modal-body">
+            <input type="hidden" id="usuarioEditId" />
+            <p class="mb-3 small text-muted">
+              Usuário: <strong id="usuarioEditNome" class="text-dark"></strong>
+            </p>
+            <div class="mb-2">
+              <label class="form-label">Novo Perfil</label>
+              <select id="usuarioEditPerfil" class="form-select" required>
+                <option value="Admin">Admin</option>
+                <option value="Atendente">Atendente</option>
+              </select>
+            </div>
+          </div>
+          <div class="modal-footer">
+            <button type="button" class="btn btn-light btn-sm" data-bs-dismiss="modal">Cancelar</button>
+            <button type="submit" class="btn btn-warning btn-sm fw-semibold">Salvar</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
