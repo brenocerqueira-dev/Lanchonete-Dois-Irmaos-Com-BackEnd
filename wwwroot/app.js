@@ -124,28 +124,38 @@ document.getElementById("loginForm").addEventListener("submit", async (e) => {
   }
 });
 
-// Cadastro do usuário
+// cadastro do usuário
 document.getElementById("registerForm").addEventListener("submit", async (e) => {
   e.preventDefault();
+
+  const nome = document.getElementById("regNome").value.trim();
+  const email = document.getElementById("regEmail").value.trim();
+  const senha = document.getElementById("regSenha").value;
+  const perfil = document.getElementById("regPerfil").value;
+
   try {
-    const data = await apiFetch("/Auth/registrar", {
+    await apiFetch("/Auth/registrar", {
       method: "POST",
-      body: JSON.stringify({
-        nome: document.getElementById("regNome").value.trim(),
-        email: document.getElementById("regEmail").value.trim(),
-        senha: document.getElementById("regSenha").value,
-        perfil: document.getElementById("regPerfil").value
-      })
+      body: JSON.stringify({ nome, email, senha, perfil })
     });
-    setSession(data);
-    showAlert("Conta criada e autenticada com sucesso!", "success");
-    renderScreen();
+
+    // limpa o formulário de cadastro
+    e.target.reset();
+
+    // volta automaticamente para a aba de login
+    const loginTabBtn = document.querySelector('[data-bs-target="#loginTab"], [data-bs-target="#tabLogin"], #login-tab');
+    if (loginTabBtn) {
+      bootstrap.Tab.getOrCreateInstance(loginTabBtn).show();
+    }
+
+    // exibe a mensagem de sucesso sem autenticar automaticamente
+    showAlert("Cadastro realizado com sucesso! Agora faça login com o e-mail e a senha cadastrados.", "success");
   } catch (err) {
     showAlert(err.message, "danger");
   }
 });
 
-// Logout
+// logout
 document.getElementById("btnLogout").addEventListener("click", () => {
   clearSession();
   showAlert("Você saiu do sistema.", "info");
